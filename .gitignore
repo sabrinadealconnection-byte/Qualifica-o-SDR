@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDR Lead Qualification</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f0f4f8;color:#1a1a2e;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 4rem}
+.app-header{display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem;gap:4px}
+.app-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#1a6b5a,#25a07a);display:flex;align-items:center;justify-content:center;margin-bottom:6px;box-shadow:0 4px 16px rgba(26,107,90,0.3)}
+.app-icon svg{width:28px;height:28px}
+.app-title{font-size:22px;font-weight:600;color:#1a1a2e;letter-spacing:-0.3px}
+.app-sub{font-size:13px;color:#6b7280}
+.progress-dots{display:flex;gap:8px;margin-bottom:1.5rem;justify-content:center}
+.dot{width:32px;height:6px;border-radius:999px;background:#dde3ea;transition:all 0.3s}
+.dot.active{background:#1a6b5a;width:44px}
+.dot.done{background:#a7d4c6}
+.card{background:#fff;border-radius:20px;padding:1.75rem;width:100%;max-width:560px;box-shadow:0 2px 16px rgba(0,0,0,0.06)}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.card-icon{width:42px;height:42px;border-radius:12px;background:#f0faf6;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.card-info{flex:1}
+.card-title{font-size:17px;font-weight:600;color:#1a1a2e;letter-spacing:-0.2px}
+.card-sub{font-size:12px;color:#9ca3af;margin-top:2px}
+.card-step{font-size:12px;color:#9ca3af;font-weight:500;white-space:nowrap}
+label{font-size:13px;color:#6b7280;display:block;margin-bottom:5px;font-weight:500}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font-size:14px;padding:10px 14px;border:1.5px solid #e5e9ef;border-radius:12px;background:#fafbfc;color:#1a1a2e;resize:vertical;outline:none;font-family:inherit;transition:border-color 0.2s,box-shadow 0.2s}
+input:focus,textarea:focus{border-color:#1a6b5a;background:#fff;box-shadow:0 0 0 3px rgba(26,107,90,0.08)}
+textarea{min-height:90px;line-height:1.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:480px){.row{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.seg-group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+@media(max-width:400px){.seg-group{grid-template-columns:repeat(2,1fr)}}
+.seg-btn{padding:14px 8px;border:1.5px solid #e5e9ef;border-radius:14px;font-size:12px;font-weight:500;cursor:pointer;background:#fafbfc;color:#6b7280;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;user-select:none;pointer-events:auto}
+.seg-btn:hover{border-color:#1a6b5a;background:#f0faf6;color:#1a6b5a}
+.seg-btn.active{border-color:#1a6b5a;background:#f0faf6;color:#1a6b5a;font-weight:600}
+.seg-btn .seg-icon{font-size:22px;pointer-events:none}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.radio-btn{padding:7px 16px;border:1.5px solid #e5e9ef;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;background:#fafbfc;color:#6b7280;transition:all 0.2s;user-select:none}
+.radio-btn:hover{border-color:#1a6b5a;color:#1a6b5a}
+.radio-btn.active{border-color:#1a6b5a;background:#f0faf6;color:#1a6b5a;font-weight:600}
+.radio-btn.active-red{border-color:#dc2626;background:#fef2f2;color:#dc2626;font-weight:600}
+.radio-btn.active-warn{border-color:#d97706;background:#fffbeb;color:#d97706;font-weight:600}
+.divider{height:1px;background:#f0f2f5;margin:16px 0}
+.info-box{background:#f0faf6;border-radius:10px;padding:10px 14px;font-size:12px;color:#1a6b5a;margin-bottom:14px;border-left:3px solid #1a6b5a;line-height:1.5}
+.upload-zone{border:1.5px dashed #d1d9e0;border-radius:12px;padding:1.25rem;text-align:center;cursor:pointer;background:#fafbfc;margin-top:6px;transition:all 0.2s}
+.upload-zone:hover{border-color:#1a6b5a;background:#f0faf6}
+.upload-zone p{font-size:12px;color:#9ca3af;margin-top:4px}
+.img-preview{max-width:100%;border-radius:10px;margin-top:10px;display:none}
+.btn-primary{background:linear-gradient(135deg,#1a6b5a,#25a07a);color:#fff;border:none;padding:14px 24px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;width:100%;margin-top:12px;font-family:inherit;letter-spacing:-0.1px;box-shadow:0 4px 14px rgba(26,107,90,0.25);transition:opacity 0.2s,transform 0.15s}
+.btn-primary:hover{opacity:0.92}
+.btn-primary:active{transform:scale(0.98)}
+.btn-secondary{background:#fff;color:#6b7280;border:1.5px solid #e5e9ef;padding:13px 24px;border-radius:14px;font-size:14px;font-weight:500;cursor:pointer;width:100%;margin-top:8px;font-family:inherit;transition:all 0.2s}
+.btn-secondary:hover{border-color:#9ca3af;color:#1a1a2e}
+.hidden{display:none}
+.result-wrap{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
+.result-card{border-radius:20px;padding:1.75rem;text-align:center}
+.result-approved{background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:1.5px solid #6ee7b7}
+.result-rejected{background:linear-gradient(135deg,#fef2f2,#fee2e2);border:1.5px solid #fca5a5}
+.result-emoji{font-size:44px;margin-bottom:10px}
+.result-title{font-size:20px;font-weight:600;margin-bottom:6px}
+.result-approved .result-title{color:#065f46}
+.result-rejected .result-title{color:#991b1b}
+.result-sub{font-size:13px;color:#6b7280;margin-bottom:16px;line-height:1.5}
+.score-bar{height:8px;border-radius:999px;background:rgba(0,0,0,0.08);margin:8px 0}
+.score-fill{height:8px;border-radius:999px;transition:width 0.8s ease}
+.score-label{font-size:14px;font-weight:600;margin-top:6px}
+.result-approved .score-label{color:#065f46}
+.result-rejected .score-label{color:#991b1b}
+.issues-box{margin-top:10px;font-size:12px;color:#991b1b;background:rgba(255,255,255,0.6);border-radius:8px;padding:8px 12px;text-align:left}
+.summary-card{background:#fff;border-radius:20px;padding:1.5rem;box-shadow:0 2px 16px rgba(0,0,0,0.06)}
+.section-label{font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;margin-top:14px}
+.section-label:first-child{margin-top:0}
+.summary-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #f3f4f6;gap:12px}
+.summary-row:last-child{border-bottom:none}
+.summary-key{color:#9ca3af;flex-shrink:0}
+.summary-val{font-weight:500;color:#1a1a2e;text-align:right;word-break:break-word}
+.checklist-card{background:#fff;border-radius:20px;padding:1.5rem;box-shadow:0 2px 16px rgba(0,0,0,0.06)}
+.checklist-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:12px}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #f3f4f6;font-size:13px;color:#374151}
+.check-item:last-child{border-bottom:none}
+.check-dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-top:1px}
+.dot-ok{background:#d1fae5;color:#065f46}
+.dot-no{background:#fee2e2;color:#991b1b}
+.dot-warn{background:#fef3c7;color:#92400e}
+.wa-card{background:#fff;border:1.5px solid #25D366;border-radius:20px;padding:1.5rem;box-shadow:0 2px 16px rgba(0,0,0,0.06)}
+.wa-header{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.wa-title{font-size:15px;font-weight:600;color:#1a1a2e}
+.wa-sub{font-size:12px;color:#9ca3af;margin-bottom:12px}
+.wa-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:flex-end}
+@media(max-width:460px){.wa-row{grid-template-columns:1fr 1fr}.wa-add{grid-column:1/-1}}
+.wa-add{padding:10px 16px;background:#25D366;color:#fff;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity 0.2s;white-space:nowrap;height:42px}
+.wa-add:hover{opacity:0.88}
+.contact-list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.contact-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f9fafb;border-radius:12px;border:1px solid #f0f2f5}
+.c-left{display:flex;align-items:center;gap:10px}
+.c-avatar{width:36px;height:36px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#065f46;flex-shrink:0}
+.c-name{font-size:13px;font-weight:600;color:#1a1a2e}
+.c-num{font-size:11px;color:#9ca3af}
+.c-saved{font-size:10px;padding:2px 7px;border-radius:999px;background:#d1fae5;color:#065f46;font-weight:600;margin-left:6px}
+.c-actions{display:flex;gap:6px;align-items:center}
+.c-send{padding:5px 12px;background:#25D366;color:#fff;border:none;border-radius:999px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.c-send:hover{opacity:0.88}
+.c-remove{background:none;border:none;cursor:pointer;color:#9ca3af;font-size:15px;padding:2px 5px;border-radius:6px;line-height:1}
+.c-remove:hover{background:#fee2e2;color:#dc2626}
+.empty-c{font-size:12px;color:#9ca3af;text-align:center;padding:14px 0}
+.wa-divider{display:flex;align-items:center;gap:8px;margin:10px 0}
+.wa-dl{flex:1;height:1px;background:#f0f2f5}
+.wa-dt{font-size:11px;color:#9ca3af;white-space:nowrap}
+.bdr-card{background:#f0faf6;border:1.5px solid #6ee7b7;border-radius:20px;padding:1.75rem;width:100%;max-width:560px}
+.bdr-title{font-size:16px;font-weight:600;color:#065f46;margin-bottom:4px}
+.bdr-sub{font-size:12px;color:#6b9c7e;margin-bottom:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+    </svg>
+  </div>
+  <div class="app-title">SDR Lead Qualification</div>
+  <div class="app-sub">Ferramenta de qualificação de leads em 6 etapas</div>
+</div>
+
+<div class="progress-dots" id="progressDots"></div>
+
+<!-- ETAPA 1 -->
+<div class="card" id="step1">
+  <div class="card-header">
+    <div class="card-icon">🏢</div>
+    <div class="card-info">
+      <div class="card-title">Identificação</div>
+      <div class="card-sub">Dados básicos do empreendimento</div>
+    </div>
+    <div class="card-step">1 / 6</div>
+  </div>
+  <div class="row">
+    <div class="field"><label>ID Pipedrive</label><input type="text" id="lead_id" placeholder="Ex: 123456"></div>
+    <div class="field"><label>Nome do SDR</label><input type="text" id="sdr_nome" placeholder="Seu nome completo"></div>
+  </div>
+  <div class="field"><label>Nome do Empreendimento</label><input type="text" id="lead_nome" placeholder="Nome do empreendimento ou empresa"></div>
+  <div class="field">
+    <label>Segmento</label>
+    <div class="seg-group">
+      <div class="seg-btn" onclick="selectSeg(this,'Shopping')"><span class="seg-icon">🏬</span>Shopping</div>
+      <div class="seg-btn" onclick="selectSeg(this,'Hospital')"><span class="seg-icon">🏥</span>Hospital</div>
+      <div class="seg-btn" onclick="selectSeg(this,'Condomínio')"><span class="seg-icon">🏠</span>Condomínio</div>
+      <div class="seg-btn" onclick="selectSeg(this,'Ed. Corporativo')"><span class="seg-icon">🏙️</span>Ed. Corporativo</div>
+      <div class="seg-btn" onclick="selectSeg(this,'Hotel')"><span class="seg-icon">🏨</span>Hotel</div>
+      <div class="seg-btn" onclick="selectSeg(this,'Outros')"><span class="seg-icon">📋</span>Outros</div>
+    </div>
+  </div>
+  <div class="field hidden" id="segOutrosDiv">
+    <label>Qual segmento?</label>
+    <input type="text" id="seg_outros" placeholder="Descreva o segmento">
+  </div>
+  <button class="btn-primary" onclick="nextStep(1)">Próximo passo →</button>
+</div>
+
+<!-- ETAPA 2 -->
+<div class="card hidden" id="step2">
+  <div class="card-header">
+    <div class="card-icon">📞</div>
+    <div class="card-info">
+      <div class="card-title">Abordagens</div>
+      <div class="card-sub">Canais e resposta do empreendimento</div>
+    </div>
+    <div class="card-step">2 / 6</div>
+  </div>
+  <div class="field">
+    <label>Canais utilizados na prospecção</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="toggleCanal(this,'E-mail')">E-mail</div>
+      <div class="radio-btn" onclick="toggleCanal(this,'Telefone')">Telefone</div>
+      <div class="radio-btn" onclick="toggleCanal(this,'WhatsApp')">WhatsApp</div>
+      <div class="radio-btn" onclick="toggleCanal(this,'LinkedIn')">LinkedIn</div>
+      <div class="radio-btn" onclick="toggleCanal(this,'Presencial')">Presencial</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>Interesse em reunião?</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="selectRadio(this,'interesse_reuniao','sim','ok')">✅ Sim, aceitou</div>
+      <div class="radio-btn" onclick="selectRadio(this,'interesse_reuniao','talvez','warn')">⚠️ Em avaliação</div>
+      <div class="radio-btn" onclick="selectRadio(this,'interesse_reuniao','nao','red')">❌ Não</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>Observações da abordagem</label>
+    <textarea id="obs_abordagem" placeholder="Como foi o primeiro contato? Qual a reação inicial?"></textarea>
+  </div>
+  <div class="field">
+    <label>Print da abordagem (opcional)</label>
+    <div class="upload-zone" onclick="document.getElementById('printUpload').click()">
+      <input type="file" id="printUpload" accept="image/*" onchange="previewImg(this)" style="display:none">
+      <div style="font-size:22px">📎</div>
+      <p id="uploadLabel">Clique para enviar print (PNG, JPG)</p>
+      <img id="imgPreview" class="img-preview">
+    </div>
+  </div>
+  <button class="btn-primary" onclick="nextStep(2)">Próximo passo →</button>
+  <button class="btn-secondary" onclick="prevStep(2)">← Voltar</button>
+</div>
+
+<!-- ETAPA 3 -->
+<div class="card hidden" id="step3">
+  <div class="card-header">
+    <div class="card-icon">🔍</div>
+    <div class="card-info">
+      <div class="card-title">Qualificação da Dor</div>
+      <div class="card-sub">Necessidade real do empreendimento</div>
+    </div>
+    <div class="card-step">3 / 6</div>
+  </div>
+  <div class="info-box">Preencha com base no que foi levantado durante as abordagens.</div>
+  <div class="field"><label>Principal dor / necessidade identificada</label><textarea id="dor_identificada" placeholder="Ex: Dificuldade com controle de acesso, alto custo operacional..."></textarea></div>
+  <div class="field"><label>Maior objeção esperada</label><textarea id="objecao" placeholder="Ex: Contrato vigente com outro fornecedor, orçamento restrito..."></textarea></div>
+  <div class="field">
+    <label>Existe concorrência identificada?</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="selectRadio(this,'concorrencia','sim','red')">⚠️ Sim</div>
+      <div class="radio-btn" onclick="selectRadio(this,'concorrencia','nao','ok')">✅ Não</div>
+      <div class="radio-btn" onclick="selectRadio(this,'concorrencia','nao_sei','warn')">Não sei</div>
+    </div>
+  </div>
+  <div class="field hidden" id="concorrencia_qual_div"><label>Qual concorrente?</label><input type="text" id="concorrencia_qual" placeholder="Nome do concorrente ou sistema atual"></div>
+  <div class="field">
+    <label>Situação financeira percebida</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="selectRadio(this,'financeiro','boa','ok')">✅ Boa</div>
+      <div class="radio-btn" onclick="selectRadio(this,'financeiro','restrita','red')">❌ Restrita</div>
+      <div class="radio-btn" onclick="selectRadio(this,'financeiro','indefinida','warn')">⚠️ Indefinida</div>
+    </div>
+  </div>
+  <button class="btn-primary" onclick="nextStep(3)">Próximo passo →</button>
+  <button class="btn-secondary" onclick="prevStep(3)">← Voltar</button>
+</div>
+
+<!-- ETAPA 4 -->
+<div class="card hidden" id="step4">
+  <div class="card-header">
+    <div class="card-icon">👤</div>
+    <div class="card-info">
+      <div class="card-title">Tomador de Decisão</div>
+      <div class="card-sub">Quem tem poder de decisão</div>
+    </div>
+    <div class="card-step">4 / 6</div>
+  </div>
+  <div class="field">
+    <label>Você identificou o tomador de decisão?</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="selectRadio(this,'td_identificado','sim','ok')">✅ Sim</div>
+      <div class="radio-btn" onclick="selectRadio(this,'td_identificado','nao','red')">❌ Não</div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label>Nome do TD</label><input type="text" id="td_nome" placeholder="Ex: Carlos Mendes"></div>
+    <div class="field"><label>Cargo</label><input type="text" id="td_cargo" placeholder="Ex: Diretor de Operações"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label>E-mail</label><input type="email" id="td_email" placeholder="carlos@empresa.com.br"></div>
+    <div class="field"><label>Celular / Telefone direto</label><input type="tel" id="td_telefone" placeholder="(11) 99999-9999"></div>
+  </div>
+  <div class="divider"></div>
+  <div class="field">
+    <label>O TD é quem estará na reunião?</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="selectRadio(this,'td_mesmo','sim','ok')">✅ Sim</div>
+      <div class="radio-btn" onclick="selectRadio(this,'td_mesmo','nao','red')">❌ Não</div>
+      <div class="radio-btn" onclick="selectRadio(this,'td_mesmo','parcial','warn')">⚠️ Parcialmente</div>
+    </div>
+  </div>
+  <div class="field">
+    <label>O responsável entendeu o projeto?</label>
+    <div class="radio-group">
+      <div class="radio-btn" onclick="selectRadio(this,'entendeu_projeto','sim','ok')">✅ Sim</div>
+      <div class="radio-btn" onclick="selectRadio(this,'entendeu_projeto','parcial','warn')">⚠️ Parcialmente</div>
+      <div class="radio-btn" onclick="selectRadio(this,'entendeu_projeto','nao','red')">❌ Não</div>
+    </div>
+  </div>
+  <div class="field"><label>Observações sobre o TD</label><textarea id="td_obs" placeholder="Contexto adicional sobre o TD, processo decisório..."></textarea></div>
+  <button class="btn-primary" onclick="nextStep(4)">Próximo passo →</button>
+  <button class="btn-secondary" onclick="prevStep(4)">← Voltar</button>
+</div>
+
+<!-- ETAPA 5 -->
+<div class="bdr-card hidden" id="step5">
+  <div class="bdr-title">🎯 BDR da Reunião</div>
+  <div class="bdr-sub">Informe o BDR que conduzirá a apresentação antes de concluir</div>
+  <div class="field" style="margin-bottom:0"><label>Nome do BDR</label><input type="text" id="bdr_nome" placeholder="Ex: Fernanda Souza"></div>
+  <button class="btn-primary" onclick="concluir()" style="margin-top:16px">Concluir qualificação →</button>
+  <button class="btn-secondary" onclick="prevStep(5)">← Voltar</button>
+</div>
+
+<!-- ETAPA 6 -->
+<div class="result-wrap hidden" id="step6">
+  <div id="resultCard"></div>
+  <div class="wa-card">
+    <div class="wa-header">
+      <svg viewBox="0 0 24 24" fill="#25D366" style="width:20px;height:20px;flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      <div class="wa-title">Enviar para BDR via WhatsApp</div>
+    </div>
+    <div class="wa-sub">Contatos salvos ficam disponíveis em todas as qualificações</div>
+    <div class="wa-row">
+      <div><label>Nome</label><input type="text" id="wa_contact_name" placeholder="Nome do BDR"></div>
+      <div><label>WhatsApp (com DDD)</label><input type="tel" id="wa_contact_number" placeholder="(11) 99999-9999"></div>
+      <button class="wa-add" onclick="addContact()">+ Salvar</button>
+    </div>
+    <div class="contact-list" id="contactList"><div class="empty-c">Nenhum contato salvo ainda</div></div>
+  </div>
+  <div class="summary-card"><div id="summaryContent"></div></div>
+  <div class="checklist-card">
+    <div class="checklist-title">Checklist de qualificação</div>
+    <div id="checklistContent"></div>
+  </div>
+  <button class="btn-secondary" onclick="resetApp()">+ Qualificar novo empreendimento</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const state={segmento:'',canais:[],interesse_reuniao:'',concorrencia:'',financeiro:'',td_identificado:'',td_mesmo:'',entendeu_projeto:''};
+let currentStep=1,contacts=[],cachedMsg='';
+
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+function loadContacts(){
+  try{const r=localStorage.getItem('sdr-bdr-v2');contacts=r?JSON.parse(r):[];}catch(e){contacts=[];}
+  renderContacts();
+}
+function saveContacts(){try{localStorage.setItem('sdr-bdr-v2',JSON.stringify(contacts));}catch(e){}}
+
+function getInitials(n){return n.trim().split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2)||'?';}
+function formatNum(n){
+  if(n.length===11)return`(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}`;
+  if(n.length===10)return`(${n.slice(0,2)}) ${n.slice(2,6)}-${n.slice(6)}`;
+  return n;
+}
+
+function updateDots(){
+  const d=document.getElementById('progressDots');d.innerHTML='';
+  for(let i=1;i<=6;i++){const e=document.createElement('div');e.className='dot'+(i===currentStep?' active':i<currentStep?' done':'');d.appendChild(e);}
+}
+
+function showStep(n){
+  ['step1','step2','step3','step4','step5','step6'].forEach((id,i)=>document.getElementById(id).classList.toggle('hidden',i+1!==n));
+  currentStep=n;updateDots();
+  if(n===6)loadContacts();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function nextStep(f){showStep(f+1);}
+function prevStep(f){showStep(f-1);}
+function concluir(){buildFinalResult();showStep(6);}
+
+function selectSeg(el,val){
+  const btn=el.closest?el.closest('.seg-btn'):el;
+  document.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  state.segmento=val;
+  document.getElementById('segOutrosDiv').classList.toggle('hidden',val!=='Outros');
+}
+
+function toggleCanal(el,val){
+  const idx=state.canais.indexOf(val);
+  if(idx>=0){state.canais.splice(idx,1);el.classList.remove('active','active-red','active-warn');}
+  else{state.canais.push(val);el.classList.add('active');}
+}
+
+function selectRadio(el,key,val,type){
+  el.parentElement.querySelectorAll('.radio-btn').forEach(b=>b.classList.remove('active','active-red','active-warn'));
+  state[key]=val;
+  if(type==='red')el.classList.add('active-red');
+  else if(type==='warn')el.classList.add('active-warn');
+  else el.classList.add('active');
+  if(key==='concorrencia')document.getElementById('concorrencia_qual_div').classList.toggle('hidden',val!=='sim');
+}
+
+function previewImg(input){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{const img=document.getElementById('imgPreview');img.src=e.target.result;img.style.display='block';document.getElementById('uploadLabel').textContent='✓ Print carregado';};
+  r.readAsDataURL(input.files[0]);
+}
+
+function addContact(){
+  const name=document.getElementById('wa_contact_name').value.trim();
+  const num=document.getElementById('wa_contact_number').value.trim();
+  if(!num){showToast('Informe o número do WhatsApp');return;}
+  const cleaned=num.replace(/\D/g,'');
+  if(cleaned.length<10){showToast('Número inválido — informe com DDD');return;}
+  if(contacts.find(c=>c.number===cleaned)){showToast('Contato já salvo!');return;}
+  contacts.push({name:name||'BDR',number:cleaned,id:Date.now()});
+  saveContacts();
+  document.getElementById('wa_contact_name').value='';
+  document.getElementById('wa_contact_number').value='';
+  renderContacts();showToast('Contato salvo!');
+}
+
+function removeContact(id){contacts=contacts.filter(c=>c.id!==id);saveContacts();renderContacts();showToast('Contato removido');}
+
+function sendToContact(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  const num=c.number.startsWith('55')?c.number:'55'+c.number;
+  window.open('https://wa.me/'+num+'?text='+encodeURIComponent(cachedMsg),'_blank');
+}
+
+function renderContacts(){
+  const list=document.getElementById('contactList');
+  if(!contacts.length){list.innerHTML='<div class="empty-c">Nenhum contato salvo ainda — adicione acima</div>';return;}
+  list.innerHTML=`<div class="wa-divider"><div class="wa-dl"></div><div class="wa-dt">Contatos salvos (${contacts.length})</div><div class="wa-dl"></div></div>`+
+  contacts.map(c=>`<div class="contact-item">
+    <div class="c-left"><div class="c-avatar">${getInitials(c.name)}</div>
+    <div><div class="c-name">${c.name}<span class="c-saved">salvo</span></div><div class="c-num">${formatNum(c.number)}</div></div></div>
+    <div class="c-actions"><button class="c-send" onclick="sendToContact(${c.id})">Enviar</button><button class="c-remove" onclick="removeContact(${c.id})">✕</button></div>
+  </div>`).join('');
+}
+
+function calcScore(){
+  let score=0,checks=[],issues=[];
+  const v=id=>(document.getElementById(id)||{value:''}).value.trim();
+  const nome=v('lead_nome'),lid=v('lead_id');
+  if(nome&&state.segmento){score+=10;checks.push({ok:true,text:`Empreendimento: ${nome} — ${state.segmento}${lid?' (ID:'+lid+')':''}`);}
+  else{issues.push('Dados incompletos');checks.push({ok:false,text:'Dados do empreendimento incompletos'});}
+  if(state.canais.length>=2){score+=15;checks.push({ok:true,text:`${state.canais.length} canais: ${state.canais.join(', ')}`});}
+  else if(state.canais.length===1){score+=7;checks.push({ok:'warn',text:`Apenas 1 canal: ${state.canais[0]}`});}
+  else{issues.push('Nenhum canal');checks.push({ok:false,text:'Nenhum canal de abordagem registrado'});}
+  if(state.interesse_reuniao==='sim'){score+=25;checks.push({ok:true,text:'Empreendimento aceitou a reunião'});}
+  else if(state.interesse_reuniao==='talvez'){score+=8;checks.push({ok:'warn',text:'Interesse em reunião indefinido'});issues.push('Interesse indefinido');}
+  else if(state.interesse_reuniao){issues.push('Sem interesse');checks.push({ok:false,text:'Empreendimento não demonstrou interesse'});}
+  const dor=v('dor_identificada');
+  if(dor.length>20){score+=15;checks.push({ok:true,text:'Dor / necessidade identificada'});}
+  else{issues.push('Dor não identificada');checks.push({ok:false,text:'Dor do empreendimento não identificada'});}
+  const tdNome=v('td_nome'),tdEmail=v('td_email'),tdTel=v('td_telefone');
+  if(state.td_identificado==='sim'&&tdNome){score+=15;checks.push({ok:true,text:'Tomador de decisão identificado'});}
+  else if(state.td_identificado==='sim'){score+=8;checks.push({ok:'warn',text:'TD identificado sem dados completos'});}
+  else if(state.td_identificado){issues.push('TD não identificado');checks.push({ok:false,text:'Tomador de decisão não identificado'});}
+  if(tdEmail&&tdTel){score+=10;checks.push({ok:true,text:'E-mail e telefone do TD registrados'});}
+  else if(tdEmail||tdTel){score+=5;checks.push({ok:'warn',text:'Apenas um contato do TD registrado'});}
+  else{issues.push('Sem contato TD');checks.push({ok:false,text:'Nenhum contato do TD registrado'});}
+  if(state.td_mesmo==='sim'){score+=10;checks.push({ok:true,text:'TD estará presente na reunião'});}
+  else if(state.td_mesmo==='parcial'){score+=5;checks.push({ok:'warn',text:'TD com participação parcial'});}
+  else if(state.td_mesmo==='nao'){issues.push('TD fora da reunião');checks.push({ok:false,text:'TD não estará presente na reunião'});}
+  if(state.entendeu_projeto==='sim'){score+=10;checks.push({ok:true,text:'Responsável entendeu o projeto'});}
+  else if(state.entendeu_projeto==='parcial'){score+=4;checks.push({ok:'warn',text:'Entendeu parcialmente'});}
+  else if(state.entendeu_projeto==='nao'){issues.push('Não entendeu');checks.push({ok:false,text:'Responsável não compreendeu o projeto'});}
+  if(state.financeiro==='boa'){score+=5;checks.push({ok:true,text:'Situação financeira favorável'});}
+  else if(state.financeiro==='indefinida'){checks.push({ok:'warn',text:'Situação financeira indefinida'});}
+  else if(state.financeiro==='restrita'){issues.push('Financeiro restrito');checks.push({ok:false,text:'Situação financeira restrita'});}
+  const bdr=v('bdr_nome');
+  if(bdr){score+=5;checks.push({ok:true,text:`BDR definido: ${bdr}`});}
+  else{issues.push('BDR não informado');checks.push({ok:false,text:'BDR não informado'});}
+  const approved=score>=65&&state.interesse_reuniao==='sim'&&state.td_identificado==='sim'&&dor.length>10&&(tdEmail||tdTel);
+  return{score,approved,issues,checks};
+}
+
+function buildMsg(){
+  const v=id=>(document.getElementById(id)||{value:'—'}).value||'—';
+  const seg=state.segmento==='Outros'?(v('seg_outros')||'Outros'):state.segmento||'—';
+  const r=calcScore();
+  const status=r.approved?'✅ *LEAD APTO PARA REUNIÃO*':'❌ *LEAD NÃO APTO — revisar qualificação*';
+  const tdM=state.td_mesmo==='sim'?'✅ Sim':state.td_mesmo==='nao'?'❌ Não':'⚠️ Parcialmente';
+  const ent=state.entendeu_projeto==='sim'?'✅ Sim':state.entendeu_projeto==='parcial'?'⚠️ Parcialmente':'❌ Não';
+  const conc=state.concorrencia==='sim'?'⚠️ Sim — '+(v('concorrencia_qual')||'não especificado'):state.concorrencia==='nao'?'✅ Não':'⚠️ Não sei';
+  const fin=state.financeiro==='boa'?'✅ Boa':state.financeiro==='restrita'?'❌ Restrita':'⚠️ Indefinida';
+  const interesse=state.interesse_reuniao==='sim'?'✅ Sim, aceitou':state.interesse_reuniao==='talvez'?'⚠️ Em avaliação':'❌ Não';
+  const sc=r.score;
+  const bar='█'.repeat(Math.round(sc/10))+'░'.repeat(10-Math.round(sc/10));
+  return `🎯 *BRIEFING DE LEAD — SDR*\n━━━━━━━━━━━━━━━━━━━━━━\n\n`+
+    `${status}\n📊 Score: ${sc}/100  ${bar}\n\n`+
+    `━━━━━━━━━━━━━━━━━━━━━━\n🏢 *EMPREENDIMENTO*\n━━━━━━━━━━━━━━━━━━━━━━\n`+
+    `• ID Pipedrive: ${v('lead_id')}\n• Empreendimento: *${v('lead_nome')}*\n• Segmento: ${seg}\n• SDR: ${v('sdr_nome')}\n• BDR da reunião: *${v('bdr_nome')}*\n\n`+
+    `━━━━━━━━━━━━━━━━━━━━━━\n📞 *ABORDAGEM*\n━━━━━━━━━━━━━━━━━━━━━━\n`+
+    `• Canais: ${state.canais.join(' · ')||'—'}\n• Interesse em reunião: ${interesse}\n`+
+    (v('obs_abordagem')!=='—'?`• Obs: _${v('obs_abordagem')}_\n`:'')+`\n`+
+    `━━━━━━━━━━━━━━━━━━━━━━\n🔍 *QUALIFICAÇÃO DA DOR*\n━━━━━━━━━━━━━━━━━━━━━━\n`+
+    `• Dor: _${v('dor_identificada')}_\n• Objeção: _${v('objecao')}_\n• Concorrência: ${conc}\n• Financeiro: ${fin}\n\n`+
+    `━━━━━━━━━━━━━━━━━━━━━━\n👤 *TOMADOR DE DECISÃO*\n━━━━━━━━━━━━━━━━━━━━━━\n`+
+    `• Nome: *${v('td_nome')}* — ${v('td_cargo')}\n• E-mail: ${v('td_email')}\n• Telefone: ${v('td_telefone')}\n• TD na reunião: ${tdM}\n• Entendeu o projeto: ${ent}\n\n`+
+    `━━━━━━━━━━━━━━━━━━━━━━\n_Enviado via App de Qualificação SDR_ 🤖`;
+}
+
+function buildFinalResult(){
+  const r=calcScore();cachedMsg=buildMsg();
+  const v=id=>(document.getElementById(id)||{value:'—'}).value||'—';
+  const seg=state.segmento==='Outros'?(v('seg_outros')||'Outros'):state.segmento||'—';
+  const bdr=v('bdr_nome'),nome=v('lead_nome');
+  const rc=document.getElementById('resultCard');
+  if(r.approved){
+    rc.innerHTML=`<div class="result-card result-approved">
+      <div class="result-emoji">✅</div>
+      <div class="result-title">Lead APTO para reunião</div>
+      <div class="result-sub">${nome} — ${seg}<br>Agendamento com <strong>${bdr}</strong></div>
+      <div class="score-bar"><div class="score-fill" style="width:${r.score}%;background:linear-gradient(90deg,#059669,#34d399)"></div></div>
+      <div class="score-label">${r.score}/100 pontos</div></div>`;
+  } else {
+    rc.innerHTML=`<div class="result-card result-rejected">
+      <div class="result-emoji">❌</div>
+      <div class="result-title">Lead NÃO APTO</div>
+      <div class="result-sub">${nome} — ${seg}<br>Não atingiu os critérios mínimos</div>
+      <div class="score-bar"><div class="score-fill" style="width:${r.score}%;background:linear-gradient(90deg,#dc2626,#f87171)"></div></div>
+      <div class="score-label">${r.score}/100 pontos</div>
+      ${r.issues.length?`<div class="issues-box">Pendências: ${r.issues.join(' · ')}</div>`:''}</div>`;
+  }
+  const secs=[
+    {t:'Empreendimento',rows:[['ID Pipedrive',v('lead_id')],['Nome',nome],['Segmento',seg],['SDR',v('sdr_nome')],['BDR',bdr]]},
+    {t:'Abordagem',rows:[['Canais',state.canais.join(', ')||'—'],['Interesse em reunião',state.interesse_reuniao||'—']]},
+    {t:'Tomador de Decisão',rows:[['Nome',v('td_nome')],['Cargo',v('td_cargo')],['E-mail',v('td_email')],['Telefone',v('td_telefone')],['TD na reunião',state.td_mesmo||'—'],['Entendeu o projeto',state.entendeu_projeto||'—']]},
+    {t:'Qualificação',rows:[['Concorrência',state.concorrencia==='sim'?(v('concorrencia_qual')||'Sim'):(state.concorrencia||'—')],['Financeiro',state.financeiro||'—']]},
+  ];
+  let html='';
+  secs.forEach(({t,rows})=>{
+    html+=`<div class="section-label">${t}</div>`;
+    rows.forEach(([k,val])=>{html+=`<div class="summary-row"><span class="summary-key">${k}</span><span class="summary-val">${val}</span></div>`;});
+  });
+  document.getElementById('summaryContent').innerHTML=html;
+  let cl='';
+  r.checks.forEach(c=>{
+    const dot=c.ok===true?'dot-ok':c.ok==='warn'?'dot-warn':'dot-no';
+    const sym=c.ok===true?'✓':c.ok==='warn'?'!':'✕';
+    cl+=`<div class="check-item"><div class="check-dot ${dot}">${sym}</div><span>${c.text}</span></div>`;
+  });
+  document.getElementById('checklistContent').innerHTML=cl;
+}
+
+function resetApp(){
+  Object.keys(state).forEach(k=>{if(Array.isArray(state[k]))state[k]=[];else state[k]='';});
+  document.querySelectorAll('input[type=text],input[type=email],input[type=tel],textarea').forEach(el=>el.value='');
+  document.querySelectorAll('.radio-btn').forEach(el=>el.classList.remove('active','active-red','active-warn'));
+  document.querySelectorAll('.seg-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('imgPreview').style.display='none';
+  document.getElementById('concorrencia_qual_div').classList.add('hidden');
+  document.getElementById('segOutrosDiv').classList.add('hidden');
+  document.getElementById('uploadLabel').textContent='Clique para enviar print (PNG, JPG)';
+  cachedMsg='';showStep(1);
+}
+
+document.addEventListener('DOMContentLoaded',function(){updateDots();});
+</script>
+</body>
+</html>
